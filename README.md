@@ -18,8 +18,7 @@ Sigue las instrucciones y define una clave maestra (mínimo 8 caracteres).
 
 2) Menú interactivo:
 ```bash
-python -c "import cli; cli.main()"  # o
-python cli.py menu                  # si invocas el menú desde otro contenedor
+python cli.py menu
 ```
 En el menú podrás: agregar, listar, buscar, obtener, editar, eliminar, generar contraseña y exportar/importar.
 
