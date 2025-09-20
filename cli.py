@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, getpass, os, sys, base64
+import argparse, getpass, os, sys, base64, time
 from crypto_utils import derive_master_key, b64e
 import storage
 
@@ -46,8 +46,11 @@ def cmd_list(_args) -> None:
     if not rows:
         print("No hay registros.")
         return
+    print(f"{'Sitio':25}  {'Usuario':20}  {'Creado':19}")
+    print("-" * 25 + "  " + "-" * 20 + "  " + "-" * 19)
     for _id, site, user, ts in rows:
-        print(f"- {site:20}  usuario={user or '-'}  creado={ts}")
+        fecha = time.strftime("%d-%m-%Y %H:%M:%S", time.localtime(ts))
+        print(f"{site:25}  {(user or '-'):20}  {fecha}")
 
 
 def main() -> None:

@@ -1,5 +1,5 @@
 from __future__ import annotations
-import getpass, sys, base64, os
+import getpass, sys, base64, os, time
 import storage
 from crypto_utils import derive_master_key, encrypt, decrypt, b64d, b64e, CipherBundle
 from helpers import gen_password, estimate_strength
@@ -66,8 +66,11 @@ def _list(_mk: bytes) -> None:
     rows = storage.list_secrets(con)
     if not rows:
         print("(Vacío)"); return
+    print(f"{'Sitio':25}  {'Usuario':20}  {'Creado':19}")
+    print("-" * 25 + "  " + "-" * 20 + "  " + "-" * 19)
     for _id, site, user, ts in rows:
-        print(f"- {site:25}  usuario={user or '-'}  creado={ts}")
+        fecha = time.strftime("%d-%m-%Y %H:%M:%S", time.localtime(ts))
+        print(f"{site:25}  {(user or '-'):20}  {fecha}")
 
 
 def _search(_mk: bytes) -> None:
@@ -78,8 +81,11 @@ def _search(_mk: bytes) -> None:
     rows = storage.search_secrets(con, term)
     if not rows:
         print("Sin coincidencias."); return
+    print(f"{'Sitio':25}  {'Usuario':20}  {'Creado':19}")
+    print("-" * 25 + "  " + "-" * 20 + "  " + "-" * 19)
     for _id, site, user, ts in rows:
-        print(f"- {site:25}  usuario={user or '-'}  creado={ts}")
+        fecha = time.strftime("%d-%m-%Y %H:%M:%S", time.localtime(ts))
+        print(f"{site:25}  {(user or '-'):20}  {fecha}")
 
 
 def _get(master_key: bytes) -> None:
