@@ -85,12 +85,19 @@ def export_vault(con) -> bytes:
     return json.dumps(data).encode("utf-8")
 
 def import_vault(con, blob: bytes) -> None:
+    # Validación básica del payload
     data = json.loads(blob.decode("utf-8"))
+    if not isinstance(data, dict) or "meta" not in data or "secrets" not in data:
+        raise ValueError("Formato de backup inválido: faltan claves requeridas")
+    if not isinstance(data["meta"], dict) or not isinstance(data["secrets"], list):
+        raise ValueError("Formato de backup inválido: tipos incorrectos")
     con.execute("DELETE FROM meta")
     con.execute("DELETE FROM secrets")
     for k,v in data["meta"].items():
         set_meta(con, k, v)
     for s in data["secrets"]:
+        if not all(k in s for k in ("id","site","username","note","nonce","ciphertext","created_at")):
+            raise ValueError("Registro de secreto incompleto en backup")
         con.execute(
             "INSERT INTO secrets(id, site, username, note, nonce, ciphertext, created_at) VALUES(?,?,?,?,?,?,?)",
             (s["id"], s["site"], s["username"], s["note"], s["nonce"], s["ciphertext"], s["created_at"])

@@ -10,7 +10,12 @@ class Strength:
 
 
 def gen_password(length=16, use_symbols=True) -> str:
-    length = max(8, int(length or 16))
+    # Normaliza longitud: mínimo 8, máximo 128
+    try:
+        length = int(length or 16)
+    except Exception:
+        length = 16
+    length = max(8, min(128, length))
     alphabet = string.ascii_letters + string.digits
     if use_symbols:
         alphabet += "!@#$%^&*()-_=+[]{};:,.?/"

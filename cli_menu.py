@@ -46,10 +46,15 @@ def _add(master_key: bytes) -> None:
     note = input("Nota (opcional): ").strip()
     pw = getpass.getpass("Contraseña (deja vacío para generar): ")
     if not pw:
+        raw = input("Longitud (16 por defecto, min 8, max 128): ").strip()
         try:
-            length = int(input("Longitud (16 por defecto): ") or "16")
+            length = int(raw) if raw else 16
         except Exception:
             length = 16
+        if length < 8:
+            print("La longitud mínima es 8. Se usará 8."); length = 8
+        if length > 128:
+            print("La longitud máxima es 128. Se usará 128."); length = 128
         pw = gen_password(length=length, use_symbols=True)
     if len(pw) < 8:
         print("La contraseña debe tener al menos 8 caracteres."); return
@@ -116,10 +121,15 @@ def _edit(master_key: bytes) -> None:
     if chg_pw:
         mode = input("¿Generar (G) o ingresar (I)? [G/i]: ").lower()
         if mode in ("g", "", None):
+            raw = input("Longitud (16 por defecto, min 8, max 128): ").strip()
             try:
-                length = int(input("Longitud (16 por defecto): ") or "16")
+                length = int(raw) if raw else 16
             except Exception:
                 length = 16
+            if length < 8:
+                print("La longitud mínima es 8. Se usará 8."); length = 8
+            if length > 128:
+                print("La longitud máxima es 128. Se usará 128."); length = 128
             new_pw = gen_password(length=length, use_symbols=True)
         else:
             new_pw = getpass.getpass("Nueva contraseña: ")
