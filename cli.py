@@ -54,6 +54,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Gestor de Contraseñas (CLI)")
     sub = parser.add_subparsers(dest="cmd")
 
+    sp = sub.add_parser("menu", help="Inicia el menú interactivo")
+    def _cmd_menu(_args):
+        from cli_menu import menu
+        menu()
+    sp.set_defaults(func=_cmd_menu)
+
     sp = sub.add_parser("init", help="Inicializa el vault")
     sp.set_defaults(func=cmd_init)
 
