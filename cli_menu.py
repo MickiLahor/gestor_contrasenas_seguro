@@ -1,7 +1,7 @@
 from __future__ import annotations
 import getpass, sys, base64, os, time
 import storage
-from crypto_utils import derive_master_key, encrypt, decrypt, b64d, b64e, CipherBundle
+from crypto_utils import derive_master_key, encrypt, decrypt, b64d, b64e, hkdf_expand, CipherBundle
 from helpers import gen_password, estimate_strength
 
 
@@ -15,7 +15,8 @@ def _load_master_key() -> bytes:
     salt = base64.urlsafe_b64decode(salt_b64.encode())
     pw = getpass.getpass("Clave maestra: ").encode("utf-8")
     master_key = derive_master_key(pw, salt)
-    if b64e(master_key) != verifier_b64:
+    verifier = b64e(hkdf_expand(master_key, b"master-verifier", length=32))
+    if verifier != verifier_b64:
         print("Clave maestra incorrecta.")
         sys.exit(1)
     return master_key

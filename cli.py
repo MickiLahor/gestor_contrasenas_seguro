@@ -1,6 +1,6 @@
 from __future__ import annotations
 import argparse, getpass, os, sys, base64, time
-from crypto_utils import derive_master_key, b64e
+from crypto_utils import derive_master_key, b64e, hkdf_expand
 import storage
 
 
@@ -19,7 +19,8 @@ def cmd_init(_args) -> None:
     salt = os.urandom(16)
     pw = _input_master("Definir clave maestra: ")
     master_key = derive_master_key(pw, salt)
-    storage.init_store(b64e(salt), b64e(master_key))
+    verifier = hkdf_expand(master_key, b"master-verifier", length=32)
+    storage.init_store(b64e(salt), b64e(verifier))
     print("Vault inicializado.")
 
 
@@ -33,7 +34,8 @@ def _load_master_key() -> bytes:
     salt = base64.urlsafe_b64decode(salt_b64.encode())
     pw = _input_master()
     master_key = derive_master_key(pw, salt)
-    if b64e(master_key) != verifier_b64:
+    expected = b64e(hkdf_expand(master_key, b"master-verifier", length=32))
+    if expected != verifier_b64:
         print("Clave maestra incorrecta.", file=sys.stderr)
         sys.exit(1)
     return master_key
