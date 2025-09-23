@@ -34,7 +34,7 @@ python cli.py list
 Importante: el contenido exportado mantiene los ciphertexts cifrados; NO incluye la clave maestra.
 
 ## Seguridad (resumen)
-- La clave maestra NUNCA se guarda; se deriva con Scrypt y se valida con un verificador.
+- La clave maestra NUNCA se guarda; se deriva con Scrypt y se valida con un verificador derivado por HKDF (no se almacena la clave en sí).
 - Cada contraseña se cifra con AES-GCM con nonce aleatorio, y AAD que liga sitio/usuario.
 - Recomendado: usar una clave maestra larga (16+), única y no reutilizada.
 - El archivo `vault.db` es local; realiza backups seguros y protégelos como datos sensibles.
